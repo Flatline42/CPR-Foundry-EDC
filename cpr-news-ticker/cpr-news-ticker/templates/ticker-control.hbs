@@ -1,0 +1,112 @@
+<div class="cpr-control-panel">
+
+  <div class="cpr-control-section">
+    <label class="cpr-label" for="cpr-headline-input">TICKER HEADLINE</label>
+    <input
+      id="cpr-headline-input"
+      class="cpr-input"
+      type="text"
+      placeholder="BREAKING NEWS"
+      value="{{savedHeadline}}"
+      maxlength="30"
+    />
+    <p class="cpr-hint">Short label shown on the left of the ticker bar.</p>
+  </div>
+
+  <div class="cpr-control-section">
+    <label class="cpr-label" for="cpr-journal-select">SOURCE JOURNAL ENTRY</label>
+    <select id="cpr-journal-select" class="cpr-select">
+      <option value="">— Select a Journal Entry —</option>
+      {{#each journals}}
+        <option value="{{this.id}}" {{#if (eq this.id ../savedJournalId)}}selected{{/if}}>
+          {{this.name}}
+        </option>
+      {{/each}}
+    </select>
+    <p class="cpr-hint">Each paragraph in the journal becomes a headline, separated by ★</p>
+  </div>
+
+  <div class="cpr-control-section">
+    <label class="cpr-label" for="cpr-speed-input">SCROLL SPEED (px/sec)</label>
+    <div class="cpr-speed-row">
+      <input
+        id="cpr-speed-input"
+        class="cpr-input cpr-speed-input"
+        type="number"
+        min="30"
+        max="600"
+        step="10"
+        value="{{savedSpeed}}"
+      />
+      <div class="cpr-speed-labels">
+        <span>← slower</span>
+        <span>faster →</span>
+      </div>
+    </div>
+    <p class="cpr-hint">80 = slow crawl · 120 = default · 200 = fast · 350 = urgent</p>
+  </div>
+
+  <div class="cpr-control-section">
+    <label class="cpr-label">COLORS</label>
+    <div class="cpr-color-row">
+
+      <div class="cpr-color-field">
+        <span class="cpr-color-field-label">Text</span>
+        <label class="cpr-color-picker-wrap" for="cpr-text-color-input" title="Scrolling text color">
+          <div class="cpr-color-swatch" data-for="text" style="background: {{savedTextColor}}"></div>
+          <input id="cpr-text-color-input" type="color" value="{{savedTextColor}}" />
+        </label>
+        <span class="cpr-color-value">{{savedTextColor}}</span>
+      </div>
+
+      <div class="cpr-color-field">
+        <span class="cpr-color-field-label">Label</span>
+        <label class="cpr-color-picker-wrap" for="cpr-label-color-input" title="Headline label background color">
+          <div class="cpr-color-swatch" data-for="label" style="background: {{savedLabelColor}}"></div>
+          <input id="cpr-label-color-input" type="color" value="{{savedLabelColor}}" />
+        </label>
+        <span class="cpr-color-value">{{savedLabelColor}}</span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="cpr-control-section">
+    <label class="cpr-label" for="cpr-font-select">FONT</label>
+    <select id="cpr-font-select" class="cpr-select">
+      {{#each fonts}}
+        <option value="{{this.value}}" style="font-family: {{this.value}}" {{#if (eq this.value ../savedFont)}}selected{{/if}}>
+          {{this.label}}
+        </option>
+      {{/each}}
+    </select>
+    <p class="cpr-hint">Font used for the scrolling ticker text.</p>
+  </div>
+
+  <div class="cpr-control-section cpr-position-section">
+    <label class="cpr-label">TICKER POSITION</label>
+    <div class="cpr-toggle-row">
+      <span class="cpr-toggle-option">BOTTOM</span>
+      <label class="cpr-toggle-switch" for="cpr-position-toggle">
+        <input id="cpr-position-toggle" type="checkbox" {{#if (eq savedPosition "top")}}checked{{/if}} />
+        <span class="cpr-toggle-track">
+          <span class="cpr-toggle-thumb"></span>
+        </span>
+      </label>
+      <span class="cpr-toggle-option">TOP</span>
+    </div>
+  </div>
+
+  <div class="cpr-control-actions">
+    <button id="cpr-save-journal" class="cpr-btn cpr-btn-secondary">
+      <i class="fas fa-save"></i> SAVE SETTINGS
+    </button>
+    <button id="cpr-broadcast-ticker" class="cpr-btn cpr-btn-primary">
+      <i class="fas fa-broadcast-tower"></i> BROADCAST TICKER
+    </button>
+    <button id="cpr-close-ticker" class="cpr-btn cpr-btn-danger">
+      <i class="fas fa-times"></i> KILL TICKER
+    </button>
+  </div>
+
+</div>

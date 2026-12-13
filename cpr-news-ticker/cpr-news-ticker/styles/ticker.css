@@ -1,0 +1,666 @@
+/* ═══════════════════════════════════════════════════════
+   CPR NEWS TICKER — Cyberpunk Red Aesthetic
+   ═══════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@600;700&display=swap');
+
+/* ── Ticker Overlay Bar ───────────────────────────────── */
+#cpr-news-ticker-overlay {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 9999;
+  pointer-events: none;
+  font-family: var(--cpr-ticker-font, 'Share Tech Mono', monospace);
+}
+
+.cpr-ticker-bar {
+  display: flex;
+  align-items: stretch;
+  height: 42px;
+  background: #0a0a0f;
+  border-top: 2px solid #ff003c;
+  box-shadow:
+    0 -4px 20px rgba(255, 0, 60, 0.5),
+    0 -1px 0 rgba(255, 0, 60, 0.3);
+  overflow: hidden;
+  pointer-events: all;
+}
+
+/* Scanline effect on the bar */
+.cpr-ticker-bar::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 42px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 2px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Label Block ──────────────────────────────────────── */
+.cpr-ticker-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  background: var(--cpr-label-color, #ff003c);
+  color: #0a0a0f;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 3;
+}
+
+.cpr-ticker-label::after {
+  content: '';
+  position: absolute;
+  right: -12px;
+  top: 0;
+  border-top: 42px solid transparent;
+  border-left: 12px solid var(--cpr-label-color, #ff003c);
+}
+
+.cpr-ticker-label-icon {
+  animation: cpr-pulse-icon 1.2s ease-in-out infinite;
+  font-size: 10px;
+}
+
+@keyframes cpr-pulse-icon {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* ── Scrolling Track ──────────────────────────────────── */
+.cpr-ticker-track-wrapper {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Left fade-out edge */
+.cpr-ticker-track-wrapper::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 100%;
+  background: linear-gradient(to right, #0a0a0f, transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.cpr-ticker-track {
+  display: flex;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.cpr-ticker-text {
+  color: var(--cpr-text-color, #00e5ff);
+  font-family: var(--cpr-ticker-font, 'Share Tech Mono', monospace);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  padding-right: 60px;
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--cpr-text-color, #00e5ff) 80%, transparent),
+    0 0 20px color-mix(in srgb, var(--cpr-text-color, #00e5ff) 30%, transparent);
+  position: relative;
+}
+
+/* Glitch flicker effect */
+.cpr-ticker-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #ff003c;
+  opacity: 0;
+  animation: cpr-glitch 8s steps(1) infinite;
+}
+
+@keyframes cpr-glitch {
+  0%, 95%, 100% { opacity: 0; transform: none; }
+  96% { opacity: 0.6; transform: translateX(-2px) skewX(-5deg); }
+  97% { opacity: 0; }
+  98% { opacity: 0.4; transform: translateX(2px); }
+}
+
+/* ── Close Button ─────────────────────────────────────── */
+.cpr-ticker-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-left: 1px solid rgba(255, 0, 60, 0.3);
+  color: #ff003c;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  z-index: 3;
+}
+
+.cpr-ticker-close:hover {
+  background: rgba(255, 0, 60, 0.2);
+  color: #fff;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CONTROL PANEL APPLICATION WINDOW
+   ═══════════════════════════════════════════════════════ */
+
+/* Target the Foundry app window */
+#cpr-ticker-control .window-content {
+  background: #0d0d14;
+  border: 1px solid #ff003c;
+  box-shadow:
+    0 0 30px rgba(255, 0, 60, 0.25),
+    inset 0 0 60px rgba(0, 0, 0, 0.5);
+  padding: 0;
+}
+
+#cpr-ticker-control .window-header {
+  background: var(--cpr-label-color, #ff003c);
+  color: #0a0a0f;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  border-bottom: none;
+}
+
+#cpr-ticker-control .window-header .window-title {
+  color: #0a0a0f;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+}
+
+.cpr-control-panel {
+  padding: 20px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.cpr-control-section {
+  margin-bottom: 18px;
+}
+
+.cpr-label {
+  display: block;
+  color: #ff003c;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+}
+
+.cpr-input,
+.cpr-select {
+  width: 100%;
+  background: #0a0a0f;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: #00e5ff;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.cpr-input:focus,
+.cpr-select:focus {
+  border-color: #00e5ff;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+}
+
+.cpr-select option {
+  background: #0d0d14;
+  color: #00e5ff;
+}
+
+.cpr-hint {
+  color: rgba(0, 229, 255, 0.4);
+  font-size: 11px;
+  margin: 5px 0 0 0;
+  line-height: 1.4;
+}
+
+/* ── Buttons ──────────────────────────────────────────── */
+.cpr-control-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.cpr-btn {
+  flex: 1;
+  min-width: 120px;
+  padding: 9px 12px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cpr-btn:hover {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+}
+
+.cpr-btn:active {
+  transform: translateY(0);
+  filter: brightness(0.9);
+}
+
+.cpr-btn-primary {
+  background: #ff003c;
+  color: #0a0a0f;
+  box-shadow: 0 0 12px rgba(255, 0, 60, 0.4);
+}
+
+.cpr-btn-secondary {
+  background: transparent;
+  color: #00e5ff;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+}
+
+.cpr-btn-secondary:hover {
+  background: rgba(0, 229, 255, 0.08);
+}
+
+.cpr-btn-danger {
+  background: transparent;
+  color: rgba(255, 0, 60, 0.7);
+  border: 1px solid rgba(255, 0, 60, 0.3);
+}
+
+.cpr-btn-danger:hover {
+  background: rgba(255, 0, 60, 0.1);
+  color: #ff003c;
+  border-color: #ff003c;
+}
+
+.cpr-speed-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpr-speed-input {
+  width: 100px !important;
+}
+
+.cpr-speed-labels {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(0, 229, 255, 0.35);
+  font-size: 10px;
+  padding: 0 2px;
+  width: 100px;
+}
+
+/* Divider line between sections */
+.cpr-control-section + .cpr-control-section {
+  border-top: 1px solid rgba(255, 0, 60, 0.15);
+  padding-top: 18px;
+}
+
+/* ── Color Pickers ────────────────────────────────────── */
+.cpr-color-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.cpr-color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpr-color-field-label {
+  color: rgba(0, 229, 255, 0.6);
+  font-size: 11px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  min-width: 32px;
+}
+
+.cpr-color-picker-wrap {
+  position: relative;
+  cursor: pointer;
+  display: block;
+}
+
+.cpr-color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+
+.cpr-color-picker-wrap:hover .cpr-color-swatch {
+  border-color: rgba(0, 229, 255, 0.7);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+}
+
+/* Hide the native color input visually — the swatch is the UI */
+.cpr-color-picker-wrap input[type="color"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+}
+
+.cpr-color-value {
+  color: rgba(0, 229, 255, 0.4);
+  font-size: 11px;
+  font-family: 'Share Tech Mono', monospace;
+  min-width: 52px;
+}
+
+/* ── Position: Top ────────────────────────────────────── */
+#cpr-news-ticker-overlay.cpr-position-top {
+  bottom: auto;
+  top: 0;
+}
+
+#cpr-news-ticker-overlay.cpr-position-top .cpr-ticker-bar {
+  border-top: none;
+  border-bottom: 2px solid var(--cpr-label-color, #ff003c);
+  box-shadow:
+    0 4px 20px color-mix(in srgb, var(--cpr-label-color, #ff003c) 50%, transparent),
+    0 1px 0 color-mix(in srgb, var(--cpr-label-color, #ff003c) 30%, transparent);
+}
+
+/* Flip the scanline to align with top bar */
+#cpr-news-ticker-overlay.cpr-position-top .cpr-ticker-bar::before {
+  top: 0;
+  bottom: auto;
+}
+
+/* ── Toggle Switch ────────────────────────────────────── */
+.cpr-position-section {
+  border-top: 1px solid rgba(255, 0, 60, 0.15);
+  padding-top: 18px;
+}
+
+.cpr-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cpr-toggle-option {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: rgba(0, 229, 255, 0.5);
+  text-transform: uppercase;
+  transition: color 0.2s;
+  user-select: none;
+}
+
+.cpr-toggle-switch {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+/* Hide the real checkbox */
+.cpr-toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.cpr-toggle-track {
+  display: block;
+  width: 44px;
+  height: 22px;
+  background: #0a0a0f;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  border-radius: 11px;
+  position: relative;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cpr-toggle-switch input:checked ~ .cpr-toggle-track {
+  border-color: rgba(0, 229, 255, 0.7);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+}
+
+.cpr-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: rgba(0, 229, 255, 0.4);
+  border-radius: 50%;
+  transition: transform 0.2s ease, background 0.2s;
+}
+
+.cpr-toggle-switch input:checked ~ .cpr-toggle-track .cpr-toggle-thumb {
+  transform: translateX(22px);
+  background: #00e5ff;
+  box-shadow: 0 0 6px rgba(0, 229, 255, 0.8);
+}
+
+/* ── Journal Picker Button Row ────────────────────────── */
+.cpr-journal-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpr-journal-display {
+  flex: 1;
+  background: #0a0a0f;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  color: #00e5ff;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.cpr-btn-pick {
+  background: transparent;
+  color: #00e5ff;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 8px 12px;
+}
+
+.cpr-btn-pick:hover {
+  background: rgba(0, 229, 255, 0.08);
+}
+
+.cpr-btn-clear {
+  background: transparent;
+  color: rgba(255, 0, 60, 0.5);
+  border: 1px solid rgba(255, 0, 60, 0.25);
+  flex-shrink: 0;
+  padding: 8px 10px;
+  min-width: unset;
+}
+
+.cpr-btn-clear:hover {
+  background: rgba(255, 0, 60, 0.1);
+  color: #ff003c;
+  border-color: #ff003c;
+}
+
+/* ── Journal Picker Window ────────────────────────────── */
+#cpr-journal-picker .window-content {
+  background: #0d0d14;
+  border: 1px solid #ff003c;
+  padding: 0;
+}
+
+#cpr-journal-picker .window-header {
+  background: #ff003c;
+  color: #0a0a0f;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  border-bottom: none;
+}
+
+#cpr-journal-picker .window-header .window-title {
+  color: #0a0a0f;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+}
+
+.cpr-picker-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.cpr-picker-search-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cpr-picker-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(0, 229, 255, 0.4);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.cpr-picker-search-input {
+  width: 100%;
+  padding-left: 30px !important;
+  box-sizing: border-box;
+}
+
+.cpr-picker-list {
+  flex: 1;
+  overflow-y: auto;
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 2px;
+}
+
+/* Scrollbar styling */
+.cpr-picker-list::-webkit-scrollbar { width: 6px; }
+.cpr-picker-list::-webkit-scrollbar-track { background: #0a0a0f; }
+.cpr-picker-list::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.25); border-radius: 3px; }
+.cpr-picker-list::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.5); }
+
+.cpr-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  color: rgba(0, 229, 255, 0.8);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.06);
+  transition: background 0.1s, color 0.1s;
+}
+
+.cpr-picker-item:last-child {
+  border-bottom: none;
+}
+
+.cpr-picker-item:hover {
+  background: rgba(0, 229, 255, 0.08);
+  color: #00e5ff;
+}
+
+.cpr-picker-item-icon {
+  color: rgba(255, 0, 60, 0.6);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.cpr-picker-item.cpr-picker-hidden {
+  display: none;
+}
+
+.cpr-picker-empty {
+  padding: 20px;
+  text-align: center;
+  color: rgba(0, 229, 255, 0.3);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+}
+
+/* ── Fix select/dropdown text cutoff ─────────────────── */
+.cpr-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300e5ff' opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px !important;
+  line-height: 1.4;
+  height: auto;
+  min-height: 36px;
+}

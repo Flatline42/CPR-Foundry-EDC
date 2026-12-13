@@ -1,0 +1,31 @@
+{
+  "id": "cpr-news-ticker",
+  "title": "CPR News Ticker",
+  "description": "A cyberpunk-styled news ticker that broadcasts journal entry text to all connected players.",
+  "version": "1.2.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "GM"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/ticker.css"
+  ],
+  "languages": [],
+  "dependencies": [
+    {
+      "id": "socketlib",
+      "type": "module",
+      "manifest": "https://github.com/manuelVo/foundryvtt-socketlib/releases/latest/download/module.json"
+    }
+  ],
+  "flags": {},
+  "socket": true
+}
