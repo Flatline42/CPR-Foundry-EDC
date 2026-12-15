@@ -1,5 +1,7 @@
 CPR Specific Theme Builder
 
+Compatibility- Tested with Foundry v12 and v13. 
+
 After cranking out a couple of themes for the interface, I had a few ideas on a theme builder and I think it came out nicely. 
 
 Due to how it functions, this is a module. Drop the folder in the zip into your modules folder, fire it up. It's accessible in the Configure Settings option to only GMs. I can probably change that to trusted players if I want to or even maybe add an option in this menu.
